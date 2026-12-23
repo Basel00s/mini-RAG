@@ -1,13 +1,13 @@
 from fastapi import FastAPI, APIRouter
+import os
+
 
 base_router = APIRouter(prefix="/base", tags=["Base Endpoints"])
 
 @base_router.get("/")
-def welcome_message():
-    response = {"message": "Welcome to the FastAPI application!"}
-    return response
+async def welcome_message():
+    app_name = os.getenv("APP_NAME")
+    app_version = os.getenv("APP_VERSION")
+    return {"message": f"Welcome to {app_name} version {app_version}!"}
 
-@base_router.get("/test")
-def test_endpoint():
-    response = {"message": "This is a test endpoint."}
-    return response
+

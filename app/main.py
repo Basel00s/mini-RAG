@@ -1,6 +1,8 @@
+from dotenv import load_dotenv
 from fastapi import FastAPI
 
-from app.controllers import base
+load_dotenv(".env")
+from app.controllers import base 
 
 app = FastAPI()
 app.include_router(base.base_router)
