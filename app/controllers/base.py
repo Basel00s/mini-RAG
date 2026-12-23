@@ -1,6 +1,6 @@
 from fastapi import FastAPI, APIRouter
 
-base_router = APIRouter()
+base_router = APIRouter(prefix="/base", tags=["Base Endpoints"])
 
 @base_router.get("/")
 def welcome_message():
