@@ -2,7 +2,7 @@
 
 Mini RAG is a Retrieval-Augmented Generation (RAG) project that combines Python document processing, vector search, a PostgreSQL database, and an LLM provider.
 
-> **Repository status:** the Python dependency manifest and project configuration are set up. Application source code, the API entry point, database setup, and model integration are implemented in later stages.
+> **Repository status:** the Python dependency manifest and FastAPI entry point are set up. The base route is implemented; database setup, document ingestion, and model integration are still to come.
 
 ## How the RAG process works
 
@@ -22,6 +22,7 @@ The completed workflow will follow these steps:
 ## Current project structure
 
 - `requirements.txt` - Python dependencies.
+- `src/` - FastAPI entry point, controllers, and services.
 - `.env.example` - safe environment-variable template.
 - `.env` - local configuration; ignored by Git and must contain no committed secrets.
 - `.gitignore` - generated files, local environments, logs, and secrets excluded from Git.
@@ -121,28 +122,13 @@ Keep `.env.example` free of real credentials. Database variables can be added he
 
 ## Running the project
 
-No application entry point exists yet, so the project cannot run a complete API at this stage.
-
-After the FastAPI entry point is added, the expected run process is:
-
-1. Activate the virtual environment.
-2. Confirm `.env` contains valid settings.
-3. Start PostgreSQL and enable `pgvector`.
-4. Start the application.
-
-If the entry point is `main.py`:
+From the repository root, activate the virtual environment and confirm `.env` is configured. Start the FastAPI app with:
 
 ```bash
-python main.py
+uvicorn src.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
-If the FastAPI entry point is `app/main.py`, a typical start command is:
-
-```bash
-uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
-```
-
-The final command depends on the entry module created by the application. Once started, the API will normally be available at `http://127.0.0.1:8000`.
+The app loads `.env` during startup. The base welcome endpoint is available at `http://127.0.0.1:8000/base/`. PostgreSQL is not required by the current base route; it will be needed when database features are implemented.
 
 ## Document ingestion process
 

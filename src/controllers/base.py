@@ -1,6 +1,6 @@
 from fastapi import APIRouter
 
-from app.services.base import get_welcome_message
+from src.services.base import get_welcome_message
 
 base_router = APIRouter(prefix="/base", tags=["Base Endpoints"])
 

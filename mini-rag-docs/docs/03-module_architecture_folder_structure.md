@@ -8,7 +8,7 @@
 | AI provider | none | `llm_client.py` (embed and generate) | none |
 
 ```text
-app/
+src/
 ├── main.py            # app, routers under /api/v1, error handlers
 ├── core/              # config.py, errors.py
 ├── controllers/       # projects.py, documents.py, query.py
