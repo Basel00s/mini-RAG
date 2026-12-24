@@ -5,6 +5,10 @@ import {ConfigService} from '@nestjs/config';
 export class DocumentsController {
     constructor(private readonly configservice:ConfigService ) {}
     @Get()
+    healthCheck(): string {
+        return 'Documents service is running!';
+    }
+    @Get('info')
     info(): string {
         const appName = this.configservice.get<string>('APP_NAME');
         const appVersion = this.configservice.get<string>('APP_VERSION');
