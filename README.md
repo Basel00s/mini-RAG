@@ -1,192 +1,119 @@
-# Mini RAG
+<p align="center">
+  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
+</p>
 
-Mini RAG is a Retrieval-Augmented Generation (RAG) project that combines Python document processing, vector search, a PostgreSQL database, and an LLM provider.
+[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
+[circleci-url]: https://circleci.com/gh/nestjs/nest
 
-> **Repository status:** the Python dependency manifest and FastAPI entry point are set up. The base route is implemented; database setup, document ingestion, and model integration are still to come.
+  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
+    <p align="center">
+<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
+<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
+<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
+<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
+<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
+<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
+<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
+  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
+    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
+  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
+</p>
+  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
+  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
 
-## How the RAG process works
+## Description
 
-The completed workflow will follow these steps:
+[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
 
-1. Start the application and load configuration from `.env`.
-2. Upload or place source documents in the application.
-3. Extract text from each document with `pypdf` or another supported parser.
-4. Split extracted text into smaller chunks.
-5. Generate embeddings for every chunk.
-6. Store the text chunks and embeddings in PostgreSQL using `pgvector`.
-7. Convert a user's question into an embedding.
-8. Search the vector store for the most relevant chunks.
-9. Send the question and retrieved context to the language model.
-10. Return the generated answer and, if implemented, source references.
-
-## Current project structure
-
-- `requirements.txt` - Python dependencies.
-- `src/` - FastAPI entry point, controllers, and services.
-- `.env.example` - safe environment-variable template.
-- `.env` - local configuration; ignored by Git and must contain no committed secrets.
-- `.gitignore` - generated files, local environments, logs, and secrets excluded from Git.
-- `assets/` - location for project assets and sample documents.
-- `README.md` - setup and usage documentation.
-
-## Prerequisites
-
-- Python 3.10 or newer
-- `pip`
-- PostgreSQL with the `pgvector` extension, once database integration is implemented
-- An OpenAI API key, if OpenAI is used for embeddings or answer generation
-
-Optional:
-
-- Docker and Docker Compose
-- An IDE or terminal with virtual-environment support
-
-## Complete setup from the beginning
-
-### 1. Clone the repository
+## Project setup
 
 ```bash
-git clone https://github.com/Basel00s/mini-RAG.git
-cd mini-RAG
+$ npm install
 ```
 
-### 2. Create a virtual environment
-
-Linux or macOS:
+## Compile and run the project
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
+# development
+$ npm run start
+
+# watch mode
+$ npm run start:dev
+
+# production mode
+$ npm run start:prod
 ```
 
-Windows PowerShell:
+## Deployment
 
-```powershell
-python -m venv .venv
-.venv\Scripts\Activate.ps1
-```
+When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
 
-The virtual environment isolates this project's Python packages from system packages.
-
-### 3. Upgrade `pip` and install dependencies
+If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
 
 ```bash
-python -m pip install --upgrade pip
-python -m pip install -r requirements.txt
+$ npm install -g @nestjs/mau
+$ mau deploy
 ```
 
-Run the install command again whenever `requirements.txt` changes:
+With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+
+## Observability
+
+In production applications, observability is essential for understanding how your system behaves, detecting issues early, and maintaining reliable performance.
+
+[NestJS Observe](https://observe.nestjs.com) automatically instruments your NestJS application, giving you deep visibility into your system with minimal setup:
+
+- **Distributed tracing:** Follow requests across services and understand how they flow through your system.
+- **Waterfall analysis:** Visualize request execution and identify slow operations, bottlenecks, and unexpected delays.
+- **Performance analysis:** Analyze application performance in real time and quickly pinpoint areas that need optimization.
+- **Metrics:** Track key application and infrastructure metrics to understand system health and performance trends.
+- **Logging:** Centralize and correlate logs with traces and other telemetry to make debugging easier.
+- **Error tracking:** Detect errors quickly and investigate their root causes with the surrounding context.
+- **SLA monitoring:** Track service-level objectives and identify when your application is approaching or exceeding defined thresholds.
+- **Alarms and alerts:** Set up alerts for critical errors, performance degradation, SLA violations, and other anomalies so your team can react quickly.
+
+To add it to this project, run this and approve the code it prints at [observe.nestjs.com/link](https://observe.nestjs.com/link) - signing up for free if you have no account:
 
 ```bash
-python -m pip install -r requirements.txt
+$ npx @nestjs/observe link
 ```
 
-### 4. Verify multipart support
+It installs `@nestjs/observe`, wires it into `AppModule` and `main.ts`, and writes the app key and secret into `.env`, which every `nest start` script (`start`, `start:dev`, `start:debug`) then loads. In production, set `OBSERVE_APP_KEY` and `OBSERVE_APP_SECRET` in the environment instead.
 
-The dependencies include `python-multipart`, which FastAPI uses to process file uploads:
+Or do it by hand:
 
 ```bash
-python -m pip show python-multipart
+$ npm install @nestjs/observe
 ```
 
-### 5. Create the local environment file
+Then follow the [setup guide](https://docs.nestjs.com/observability/sdk) - it takes a single import and an app key.
 
-Linux or macOS:
+The free plan needs no payment details and covers 300,000 events a month. You can also browse the [live demo](https://www.observe-demo.nestjs.com/dashboard) first - the whole dashboard over a busy service's data, with nothing to install.
 
-```bash
-cp .env.example .env
-```
+## Resources
 
-Windows PowerShell:
+Check out a few resources that may come in handy when working with NestJS:
 
-```powershell
-Copy-Item .env.example .env
-```
+- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
+- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
+- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
+- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
+- Auto-instrument your application with [NestJS Observe](https://observe.nestjs.com). Distributed tracing, metrics, and logging made easy. Error tracking and performance monitoring for your NestJS applications.
+- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
+- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
+- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
+- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
 
-Never commit `.env`.
+## Support
 
-### 6. Configure environment variables
+Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
 
-Edit `.env` and set values appropriate for the local environment:
+## Stay in touch
 
-| Variable | Purpose | Example |
-| --- | --- | --- |
-| `APP_NAME` | Application name | `mini-RAG` |
-| `APP_VERSION` | Application version | `1.0.0` |
-| `APP_ENV` | Runtime environment | `development` |
-| `APP_HOST` | Host on which the application listens | `127.0.0.1` |
-| `APP_PORT` | Port on which the application listens | `8000` |
-| `OPENAI_API_KEY` | Authentication key for OpenAI | `replace-with-your-key` |
+- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
+- Website - [https://nestjs.com](https://nestjs.com/)
+- Twitter - [@nestframework](https://twitter.com/nestframework)
 
-Keep `.env.example` free of real credentials. Database variables can be added here when PostgreSQL configuration is implemented.
+## License
 
-## Running the project
-
-From the repository root, activate the virtual environment and confirm `.env` is configured. Start the FastAPI app with:
-
-```bash
-uvicorn src.main:app --reload --host 127.0.0.1 --port 8000
-```
-
-The app loads `.env` during startup. The base welcome endpoint is available at `http://127.0.0.1:8000/base/`. PostgreSQL is not required by the current base route; it will be needed when database features are implemented.
-
-## Document ingestion process
-
-1. Add a document to `assets/` or upload it through the API.
-2. Read the file and extract its text.
-3. Split the text into overlapping chunks.
-4. Generate an embedding for every chunk.
-5. Save the chunks and embeddings in PostgreSQL.
-6. Keep document metadata so answers can reference their source.
-
-## Question-answering process
-
-1. Receive a question from the user.
-2. Convert the question into an embedding.
-3. Search for the closest matching document chunks.
-4. Limit the result set to the most relevant chunks.
-5. Combine the question and retrieved chunks into a prompt.
-6. Send the prompt to the language model.
-7. Return the generated answer.
-
-If PostgreSQL or the model provider is unavailable, ingestion or question answering stops at that integration point until the service is configured.
-
-## Docker
-
-Docker instructions apply after Docker configuration is added:
-
-```bash
-docker compose up --build
-```
-
-Stop the services with:
-
-```bash
-docker compose down
-```
-
-## Testing
-
-After test files are added, run the Python test suite from the virtual environment:
-
-```bash
-pytest
-```
-
-## Security and Git behavior
-
-Before committing:
-
-1. Confirm that `.env` is ignored.
-2. Confirm that `.env.example` contains no real secrets.
-3. Remove local virtual environments and caches.
-4. Review the staged files before committing.
-
-Check Git ignore rules:
-
-```bash
-git check-ignore -v .env
-git check-ignore -v .env.example
-```
-
-Only `.env.example` should be tracked. `.env` must remain local.
+Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
