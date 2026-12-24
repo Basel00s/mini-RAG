@@ -1,12 +1,16 @@
-import { Controller, Get } from '@nestjs/common';
+import { Controller, Get, Post, UseInterceptors,UploadedFile } from '@nestjs/common';
 import { AppService } from './app.service.js';
-
+import { FileInterceptor } from '@nestjs/platform-express';
 @Controller('base')
 export class AppController {
-  constructor(private readonly appService: AppService) {}
+  constructor(private readonly appService: AppService) { }
 
-  @Get()
-  getWelcomeMessage(): { message: string } {
-    return { message: this.appService.getWelcomeMessage() };
+
+
+  @Post('upload')
+  @UseInterceptors(FileInterceptor('file'))
+  uploadFile(@UploadedFile() file: Express.Multer.File) {
+    console.log(file);
   }
+
 }
