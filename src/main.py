@@ -1,8 +1,5 @@
-from dotenv import load_dotenv
 from fastapi import FastAPI
-
-load_dotenv(".env")
-from src.controllers import base
+from controllers import base
 
 
 app = FastAPI()
