@@ -1,25 +1,37 @@
 import { Controller, Post, Get, UploadedFile, UseInterceptors } from '@nestjs/common';
 import { DocumentsService } from './documents.service.js';
-import { ConfigService } from '@nestjs/config';
 import { FileInterceptor } from '@nestjs/platform-express';
-import {diskStorage} from 'multer';
+import { diskStorage } from 'multer';
+import { FileSizeValidationPipe,FileTypeValidationPipe } from '../common/pipes/fileValidation.pip.js';
+import { randomUUID } from 'node:crypto';
+import { extname } from 'node:path';
 @Controller('documents')
 export class DocumentsController {
-    constructor(private readonly configservice: ConfigService) { }
+    constructor(private readonly documentsService: DocumentsService) { }
+
     @Get()
     healthCheck(): string {
-        return 'Documents service is running!';
+        return this.documentsService.healthCheck();
     }
+
     @Get('info')
     info(): string {
-        const appName = this.configservice.get<string>('APP_NAME');
-        const appVersion = this.configservice.get<string>('APP_VERSION');
-        return `Application Name: ${appName}, Version: ${appVersion}`;
+        return this.documentsService.info();
     }
     @Post('upload')
-    @UseInterceptors(FileInterceptor('file'))
-    uploadFile(@UploadedFile() file: Express.Multer.File) {
-        console.log(file);
+    @UseInterceptors(
+        FileInterceptor('file', {
+            storage: diskStorage({
+                destination: './uploads',
+                filename: (_req, file, cb) => {
+                    const ext = extname(file.originalname).toLowerCase();
+                    cb(null, `${randomUUID()}${ext}`);
+                },
+            }),
+        }),
+    )
+    uploadFile(@UploadedFile(new FileSizeValidationPipe(),new FileTypeValidationPipe()) file: Express.Multer.File) {
+        return this.documentsService.uploadFile(file);
     }
 
 }
