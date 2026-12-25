@@ -18,11 +18,13 @@ export class DocumentsController {
     info(): string {
         return this.documentsService.info();
     }
-    @Post('upload')
+    @Post('upload/:projectId')
     @UseInterceptors(
         FileInterceptor('file', {
             storage: diskStorage({
-                destination: './uploads',
+                destination:(_req, _file, cb) =>{
+                    cb(null, `./uploads/${_req.params.projectId}`);
+                },
                 filename: (_req, file, cb) => {
                     const ext = extname(file.originalname).toLowerCase();
                     cb(null, `${randomUUID()}${ext}`);
