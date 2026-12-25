@@ -5,6 +5,8 @@ import { diskStorage } from 'multer';
 import { FileSizeValidationPipe,FileTypeValidationPipe } from '../common/pipes/fileValidation.pip.js';
 import { randomUUID } from 'node:crypto';
 import { extname } from 'node:path';
+import { mkdirSync} from 'node:fs';
+
 @Controller('documents')
 export class DocumentsController {
     constructor(private readonly documentsService: DocumentsService) { }
@@ -23,6 +25,8 @@ export class DocumentsController {
         FileInterceptor('file', {
             storage: diskStorage({
                 destination:(_req, _file, cb) =>{
+                    const uploadPath = `./uploads/${_req.params.projectId}`;
+                    mkdirSync(uploadPath, { recursive: true });
                     cb(null, `./uploads/${_req.params.projectId}`);
                 },
                 filename: (_req, file, cb) => {
