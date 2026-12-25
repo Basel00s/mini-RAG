@@ -12,7 +12,8 @@ export class DocumentsController {
     constructor(private readonly documentsService: DocumentsService) { }
 
     @Get()
-    healthCheck(): string {
+    @Get('health')
+    healthCheck() {
         return this.documentsService.healthCheck();
     }
 

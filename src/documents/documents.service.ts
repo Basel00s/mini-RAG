@@ -5,8 +5,8 @@ import { ConfigService } from '@nestjs/config';
 export class DocumentsService {
     constructor(private readonly configService: ConfigService) {}
 
-    healthCheck(): string {
-        return 'Documents service is running!';
+    healthCheck() {
+        return { status: 'ok', service: 'documents' };
     }
 
     info(): string {

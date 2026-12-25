@@ -1,12 +1,12 @@
 import { Controller, Get } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
 import { ProjectsService } from './projects.service.js';
 @Controller('projects')
 export class ProjectsController {
-    constructor(private readonly ProjectsService: ProjectsService) { }
+    constructor(private readonly projectsService: ProjectsService) { }
     @Get()
-    healthCheck(): string {
-        return this.ProjectsService.healthCheck();
+    @Get('health')
+    healthCheck() {
+        return this.projectsService.healthCheck();
     }
 
 }
