@@ -1,206 +1,99 @@
 # Mini RAG
 
-Mini RAG is a Retrieval-Augmented Generation (RAG) project that combines Python document processing, vector search, a PostgreSQL database, and an LLM provider.
+Mini RAG is a NestJS modular monolith for uploading documents, processing them into searchable chunks, and grounding AI answers in project documents.
 
-> **Repository status:** the Python dependency manifest and project configuration are set up. Application source code, the API entry point, database setup, and model integration are implemented in later stages.
+## Architecture
 
-## How the RAG process works
+- `projects` owns project operations.
+- `documents` owns file upload and document ingestion.
+- `rag` owns search and grounded question answering.
+- `ai` wraps embedding and language-model providers.
+- `common` contains shared pipes and validation behavior.
+- `config` contains application data-source configuration.
 
-The completed workflow will follow these steps:
+HTTP concerns stay in controllers; business logic and health reporting stay in services.
 
-1. Start the application and load configuration from `.env`.
-2. Upload or place source documents in the application.
-3. Extract text from each document with `pypdf` or another supported parser.
-4. Split extracted text into smaller chunks.
-5. Generate embeddings for every chunk.
-6. Store the text chunks and embeddings in PostgreSQL using `pgvector`.
-7. Convert a user's question into an embedding.
-8. Search the vector store for the most relevant chunks.
-9. Send the question and retrieved context to the language model.
-10. Return the generated answer and, if implemented, source references.
+## Requirements
 
-## Current project structure
+- Node.js 24 or a compatible supported Node.js release
+- npm
+- PostgreSQL with `pgvector` for the complete RAG implementation
+- AI provider credentials when provider integration is implemented
 
-- `requirements.txt` - Python dependencies.
-- `.env.example` - safe environment-variable template.
-- `.env` - local configuration; ignored by Git and must contain no committed secrets.
-- `.gitignore` - generated files, local environments, logs, and secrets excluded from Git.
-- `assets/` - location for project assets and sample documents.
-- `README.md` - setup and usage documentation.
-
-## Prerequisites
-
-- Python 3.10 or newer
-- `pip`
-- PostgreSQL with the `pgvector` extension, once database integration is implemented
-- An OpenAI API key, if OpenAI is used for embeddings or answer generation
-
-Optional:
-
-- Docker and Docker Compose
-- An IDE or terminal with virtual-environment support
-
-## Complete setup from the beginning
-
-### 1. Clone the repository
+## Setup
 
 ```bash
-git clone https://github.com/Basel00s/mini-RAG.git
-cd mini-RAG
+npm install
 ```
 
-### 2. Create a virtual environment
+Create a `.env` file:
 
-Linux or macOS:
+```env
+PORT=3000
+APP_NAME=Mini RAG
+APP_VERSION=1.0.0
+```
+
+## Running
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
+npm run start
+npm run start:dev
+npm run start:prod
 ```
 
-Windows PowerShell:
+The default server URL is `http://localhost:3000`.
 
-```powershell
-python -m venv .venv
-.venv\Scripts\Activate.ps1
-```
+## Health endpoints
 
-The virtual environment isolates this project's Python packages from system packages.
+| Service | Base route | Explicit health route | Response |
+|---|---|---|---|
+| Projects | `GET /projects` | `GET /projects/health` | `{ "status": "ok", "service": "projects" }` |
+| Documents | `GET /documents` | `GET /documents/health` | `{ "status": "ok", "service": "documents" }` |
+| RAG | `GET /rag` | `GET /rag/health` | `{ "status": "ok", "service": "rag" }` |
+| AI | `GET /ai` | `GET /ai/health` | `{ "status": "ok", "service": "ai" }` |
 
-### 3. Upgrade `pip` and install dependencies
+## Document upload
 
 ```bash
-python -m pip install --upgrade pip
-python -m pip install -r requirements.txt
+curl -F "file=@lecture.pdf" http://localhost:3000/documents/upload/<projectId>
 ```
 
-Run the install command again whenever `requirements.txt` changes:
+Supported MIME types are plain text, PDF, JPEG, and PNG. Files are written under `uploads/<projectId>/` with generated UUID filenames.
+
+## Tests and build
 
 ```bash
-python -m pip install -r requirements.txt
+npm test
+npm run test:e2e
+npm run test:cov
+npm run build
+npm run lint
+npm run format
 ```
 
-### 4. Verify multipart support
+## Project status
 
-The dependencies include `python-multipart`, which FastAPI uses to process file uploads:
+Implemented:
 
-```bash
-python -m pip show python-multipart
-```
+- NestJS module structure
+- Project, document, RAG, and AI health endpoints
+- Config-backed application information
+- Multipart file upload by project ID
+- File-size and file-type validation
 
-### 5. Create the local environment file
+Planned:
 
-Linux or macOS:
+- Project CRUD
+- Document listing and deletion
+- Document extraction and chunking
+- Embedding storage with PostgreSQL and `pgvector`
+- Semantic search and grounded LLM answers
+- Background processing and status tracking
 
-```bash
-cp .env.example .env
-```
+## Design documents
 
-Windows PowerShell:
+- [`docs/01-use-cases-and-rules.md`](docs/01-use-cases-and-rules.md)
+- [`docs/02-rest_api_contract.md`](docs/02-rest_api_contract.md)
+- [`docs/03-module_architecture_folder_structure.md`](docs/03-module_architecture_folder_structure.md)
 
-```powershell
-Copy-Item .env.example .env
-```
-
-Never commit `.env`.
-
-### 6. Configure environment variables
-
-Edit `.env` and set values appropriate for the local environment:
-
-| Variable | Purpose | Example |
-| --- | --- | --- |
-| `APP_NAME` | Application name | `mini-RAG` |
-| `APP_VERSION` | Application version | `1.0.0` |
-| `APP_ENV` | Runtime environment | `development` |
-| `APP_HOST` | Host on which the application listens | `127.0.0.1` |
-| `APP_PORT` | Port on which the application listens | `8000` |
-| `OPENAI_API_KEY` | Authentication key for OpenAI | `replace-with-your-key` |
-
-Keep `.env.example` free of real credentials. Database variables can be added here when PostgreSQL configuration is implemented.
-
-## Running the project
-
-No application entry point exists yet, so the project cannot run a complete API at this stage.
-
-After the FastAPI entry point is added, the expected run process is:
-
-1. Activate the virtual environment.
-2. Confirm `.env` contains valid settings.
-3. Start PostgreSQL and enable `pgvector`.
-4. Start the application.
-
-If the entry point is `main.py`:
-
-```bash
-python main.py
-```
-
-If the FastAPI entry point is `app/main.py`, a typical start command is:
-
-```bash
-uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
-```
-
-The final command depends on the entry module created by the application. Once started, the API will normally be available at `http://127.0.0.1:8000`.
-
-## Document ingestion process
-
-1. Add a document to `assets/` or upload it through the API.
-2. Read the file and extract its text.
-3. Split the text into overlapping chunks.
-4. Generate an embedding for every chunk.
-5. Save the chunks and embeddings in PostgreSQL.
-6. Keep document metadata so answers can reference their source.
-
-## Question-answering process
-
-1. Receive a question from the user.
-2. Convert the question into an embedding.
-3. Search for the closest matching document chunks.
-4. Limit the result set to the most relevant chunks.
-5. Combine the question and retrieved chunks into a prompt.
-6. Send the prompt to the language model.
-7. Return the generated answer.
-
-If PostgreSQL or the model provider is unavailable, ingestion or question answering stops at that integration point until the service is configured.
-
-## Docker
-
-Docker instructions apply after Docker configuration is added:
-
-```bash
-docker compose up --build
-```
-
-Stop the services with:
-
-```bash
-docker compose down
-```
-
-## Testing
-
-After test files are added, run the Python test suite from the virtual environment:
-
-```bash
-pytest
-```
-
-## Security and Git behavior
-
-Before committing:
-
-1. Confirm that `.env` is ignored.
-2. Confirm that `.env.example` contains no real secrets.
-3. Remove local virtual environments and caches.
-4. Review the staged files before committing.
-
-Check Git ignore rules:
-
-```bash
-git check-ignore -v .env
-git check-ignore -v .env.example
-```
-
-Only `.env.example` should be tracked. `.env` must remain local.
