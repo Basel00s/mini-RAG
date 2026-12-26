@@ -62,4 +62,13 @@ export class DocumentsController {
         const filePath = join(process.cwd(), 'uploads', projectId, fileName);
         return this.documentsService.loadText(filePath);
     }
+    @Post('load-pdf/:projectId')
+    loadPdf(
+        @Param('projectId') projectId: string,
+        @Body() processDocumentDto: ProcessDocumentDto,
+    ) {
+        const fileName = processDocumentDto.filename.toLowerCase();
+        const filePath = join(process.cwd(), 'uploads', projectId, fileName);
+        return this.documentsService.loadPdf(filePath);
+    }
 }
