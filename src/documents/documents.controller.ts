@@ -10,13 +10,11 @@ import { mkdirSync} from 'node:fs';
 @Controller('documents')
 export class DocumentsController {
     constructor(private readonly documentsService: DocumentsService) { }
-
     @Get()
     @Get('health')
     healthCheck() {
         return this.documentsService.healthCheck();
     }
-
     @Get('info')
     info(): string {
         return this.documentsService.info();
@@ -40,5 +38,4 @@ export class DocumentsController {
     uploadFile(@UploadedFile(new FileSizeValidationPipe(),new FileTypeValidationPipe()) file: Express.Multer.File) {
         return this.documentsService.uploadFile(file);
     }
-
 }
