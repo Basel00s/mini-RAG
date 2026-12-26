@@ -1,0 +1,90 @@
+mini-rag/
+├── docs/
+│   ├── 01-use-cases-and-rules.md
+│   ├── 02-rest_api_contract.md
+│   ├── 03-module_architecture_folder_structure.md
+│   └── erd&schema/
+│       └── mini-rag-schema.drawio
+├── docker-compose.yml                  # PostgreSQL (pgvector-ready image for later)
+├── uploads/
+│   └── .gitkeep
+├── src/
+│   ├── main.ts                         # Global prefix (/api/v1), ValidationPipe, ExceptionFilter
+│   ├── app.module.ts
+│   │
+│   ├── config/
+│   │   └── env.validation.ts
+│   │
+│   ├── common/
+│   │   ├── enums/
+│   │   │   ├── asset-type.enum.ts      # FILE
+│   │   │   ├── processing-ext.enum.ts  # .txt, .pdf
+│   │   │   ├── processing-status.enum.ts # UPLOADED, PROCESSING, READY, FAILED
+│   │   │   └── error-codes.enum.ts     # PROJECT_EXISTS, DUPLICATE_DOCUMENT, etc.
+│   │   ├── filters/
+│   │   │   └── http-exception.filter.ts
+│   │   └── pipes/
+│   │       └── validation.pipe.ts
+│   │
+│   ├── database/                       # Phase 1
+│   │   ├── database.module.ts
+│   │   ├── data-source.ts              # TypeORM CLI migration config
+│   │   ├── entities/
+│   │   │   ├── project.entity.ts
+│   │   │   ├── asset.entity.ts
+│   │   │   └── chunk.entity.ts
+│   │   └── migrations/
+│   │
+│   ├── projects/                       # Phase 1
+│   │   ├── projects.module.ts
+│   │   ├── projects.controller.ts
+│   │   ├── projects.service.ts
+│   │   └── dtos/
+│   │       └── create-project.dto.ts
+│   │
+│   ├── documents/                      # Phase 1 (Upload, Load, Split, Save Chunks)
+│   │   ├── documents.module.ts
+│   │   ├── documents.controller.ts     # Asset endpoints + kept local debug endpoints
+│   │   ├── documents.service.ts
+│   │   ├── services/
+│   │   │   ├── storage.service.ts      # Disk I/O + SHA-256 hashing (optional extraction)
+│   │   │   ├── extractor.service.ts    # PDF & TXT extraction (optional extraction)
+│   │   │   └── chunker.service.ts      # RecursiveCharacterTextSplitter (optional extraction)
+│   │   └── dtos/
+│   │       └── process-document.dto.ts
+│   │
+│   ├── ai/                             # Phase 2 (LLM & Embeddings + Localization)
+│   │   ├── ai.module.ts
+│   │   ├── llm.interface.ts
+│   │   ├── llm-provider.factory.ts
+│   │   ├── providers/
+│   │   │   ├── openai.provider.ts
+│   │   │   └── cohere.provider.ts      # (or gemini.provider.ts)
+│   │   └── templates/
+│   │       ├── template-parser.service.ts
+│   │       └── locales/
+│   │           ├── en/rag.ts
+│   │           └── ar/rag.ts
+│   │
+│   ├── vectordb/                       # Phase 2 (Swappable Vector Store)
+│   │   ├── vectordb.module.ts
+│   │   ├── vectordb.enums.ts
+│   │   ├── vectordb.interface.ts
+│   │   ├── vectordb-provider.factory.ts
+│   │   └── providers/
+│   │       ├── pgvector.provider.ts
+│   │       └── qdrant.provider.ts
+│   │
+│   └── rag/                            # Phase 2 (Indexing, Search, Ask)
+│       ├── rag.module.ts
+│       ├── rag.controller.ts
+│       ├── rag.service.ts
+│       └── dtos/
+│           ├── index-push.dto.ts
+│           ├── search.dto.ts
+│           └── ask.dto.ts
+│
+├── .env.example
+├── .gitignore
+├── package.json
+└── tsconfig.json

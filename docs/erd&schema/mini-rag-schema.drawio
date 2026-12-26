@@ -1,0 +1,52 @@
+<mxfile host="65bd71144e">
+    <diagram id="mini-rag-schema" name="Mini RAG Schema">
+        <mxGraphModel dx="1214" dy="976" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1280" pageHeight="760" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="projects" parent="1" style="swimlane;startSize=30;fillColor=#1E3A5F;fontColor=#FFFFFF;fontStyle=1;rounded=0;strokeColor=#1E3A5F;" value="projects" vertex="1">
+                    <mxGeometry height="130" width="300" x="20" y="190" as="geometry"/>
+                </mxCell>
+                <mxCell id="projects_c" parent="projects" style="text;align=left;verticalAlign=top;spacingLeft=10;spacingTop=4;fontFamily=Courier New;fontSize=12;whiteSpace=pre;strokeColor=none;fillColor=none;" value="PK  id : uuid&#xa;UQ  name : varchar(100)&#xa;    created_at : timestamptz&#xa;    updated_at : timestamptz" vertex="1">
+                    <mxGeometry height="100" width="300" y="30" as="geometry"/>
+                </mxCell>
+                <mxCell id="assets" parent="1" style="swimlane;startSize=30;fillColor=#1E3A5F;fontColor=#FFFFFF;fontStyle=1;rounded=0;strokeColor=#1E3A5F;" value="assets" vertex="1">
+                    <mxGeometry height="265" width="360" x="420" y="30" as="geometry"/>
+                </mxCell>
+                <mxCell id="assets_c" parent="assets" style="text;align=left;verticalAlign=top;spacingLeft=10;spacingTop=4;fontFamily=Courier New;fontSize=12;whiteSpace=pre;strokeColor=none;fillColor=none;" value="PK  id : uuid&#xa;FK  project_id : uuid&#xa;    asset_type : varchar(20)&#xa;    file_name : varchar(255)&#xa;UQ  storage_path : varchar(500)&#xa;    mime_type : varchar(100)&#xa;    size_bytes : integer&#xa;UQ* content_hash : char(64)&#xa;    status : varchar(20)&#xa;    error_message : text NULL&#xa;    created_at : timestamptz&#xa;    updated_at : timestamptz" vertex="1">
+                    <mxGeometry height="235" width="360" y="30" as="geometry"/>
+                </mxCell>
+                <mxCell id="chunks" parent="1" style="swimlane;startSize=30;fillColor=#1E3A5F;fontColor=#FFFFFF;fontStyle=1;rounded=0;strokeColor=#1E3A5F;" value="chunks" vertex="1">
+                    <mxGeometry height="195" width="360" x="420" y="355" as="geometry"/>
+                </mxCell>
+                <mxCell id="chunks_c" parent="chunks" style="text;align=left;verticalAlign=top;spacingLeft=10;spacingTop=4;fontFamily=Courier New;fontSize=12;whiteSpace=pre;strokeColor=none;fillColor=none;" value="PK  id : uuid&#xa;FK  project_id : uuid&#xa;FK  asset_id : uuid&#xa;UQ* chunk_index : integer&#xa;    page : integer NULL&#xa;    content : text&#xa;    metadata : jsonb&#xa;    created_at : timestamptz" vertex="1">
+                    <mxGeometry height="165" width="360" y="30" as="geometry"/>
+                </mxCell>
+                <mxCell id="vector_chunks" parent="1" style="swimlane;startSize=30;fillColor=#2D6A6A;fontColor=#FFFFFF;fontStyle=1;rounded=0;strokeColor=#2D6A6A;dashed=1;" value="vector_chunks (Phase 2: pgvector)" vertex="1">
+                    <mxGeometry height="180" width="360" x="890" y="325" as="geometry"/>
+                </mxCell>
+                <mxCell id="vector_chunks_c" parent="vector_chunks" style="text;align=left;verticalAlign=top;spacingLeft=10;spacingTop=4;fontFamily=Courier New;fontSize=12;whiteSpace=pre;strokeColor=none;fillColor=none;" value="PK  id : uuid&#xa;FK  project_id : uuid&#xa;FK  chunk_id : uuid (UQ)&#xa;    text : text&#xa;    embedding : vector(N)&#xa;    metadata : jsonb&#xa;    created_at : timestamptz" vertex="1">
+                    <mxGeometry height="150" width="360" y="30" as="geometry"/>
+                </mxCell>
+                <mxCell id="projects_assets" edge="1" parent="1" source="projects" style="edgeStyle=orthogonalEdgeStyle;startArrow=ERone;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#1E3A5F;fontSize=10;fontColor=#333333;exitX=1;exitY=0.35;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="assets" value="1 : N&#xa;ON DELETE CASCADE">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="projects_chunks" edge="1" parent="1" source="projects" style="edgeStyle=orthogonalEdgeStyle;startArrow=ERone;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#1E3A5F;fontSize=10;fontColor=#333333;exitX=1;exitY=0.75;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="chunks" value="1 : N&#xa;ON DELETE CASCADE">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="assets_chunks" edge="1" parent="1" source="assets" style="edgeStyle=orthogonalEdgeStyle;startArrow=ERone;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#1E3A5F;fontSize=10;fontColor=#333333;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="chunks" value="1 : N&#xa;ON DELETE CASCADE">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="chunks_vectors" edge="1" parent="1" source="chunks" style="edgeStyle=orthogonalEdgeStyle;dashed=1;startArrow=ERone;endArrow=ERzeroToOne;startFill=0;endFill=0;strokeColor=#2D6A6A;fontSize=10;fontColor=#2D6A6A;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.58;entryDx=0;entryDy=0;" target="vector_chunks" value="1 : 0..1 (Phase 2)&#xa;ON DELETE CASCADE">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="notes" parent="1" style="swimlane;startSize=28;fillColor=#F0F4F8;fontColor=#1E3A5F;fontStyle=1;strokeColor=#B0C4DE;" value="Constraints, Indexes &amp; Phases" vertex="1">
+                    <mxGeometry height="145" width="1230" x="20" y="585" as="geometry"/>
+                </mxCell>
+                <mxCell id="notes_c" parent="notes" style="text;align=left;verticalAlign=top;spacingLeft=12;spacingTop=8;fontFamily=Courier New;fontSize=11;whiteSpace=pre;strokeColor=none;fillColor=none;fontColor=#1E3A5F;" value="• Phase 1 (Videos 09–12 — Relational Postgres + TypeORM): projects, assets, chunks  |  Skipped for now: celery_task_executions&#xa;• UQ* assets: UNIQUE (project_id, content_hash)   |   UQ* chunks: UNIQUE (asset_id, chunk_index)&#xa;• CHECK constraints: asset_type IN (&#39;FILE&#39;), status IN (&#39;UPLOADED&#39;, &#39;PROCESSING&#39;, &#39;READY&#39;, &#39;FAILED&#39;), size_bytes &gt; 0, chunk_index &gt;= 0, page &gt; 0 (or NULL)&#xa;• Triggers: projects.updated_at and assets.updated_at auto-update on BEFORE UPDATE&#xa;• Phase 1 Indexes: B-tree on assets(project_id, status), B-tree on chunks(project_id), B-tree on chunks(asset_id)&#xa;• Phase 2 (After Checkpoint-1 — PGVectorProvider): vector_chunks stores embeddings separately (or one collection table per project) with HNSW (vector_cosine_ops) on embedding" vertex="1">
+                    <mxGeometry height="117" width="1230" y="28" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+</mxfile>
